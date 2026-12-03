@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자리탐구 영역(자리 배치)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --serif:"Noto Serif KR","Noto Serif CJK KR","Batang","AppleMyungjo","Nanum Myeongjo",serif;
+    --gothic:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    --ink:#111; --gray:#cdcdcd; --red:#d4231c; --blue:#2b3ad6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#dcdcdc;color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.75;letter-spacing:-.3px;
+    min-height:100vh;padding:40px 20px 60px}
+  button,input{font:inherit;color:inherit;background:none;border:0;letter-spacing:inherit}
+  button{cursor:pointer}
+
+  .page{position:relative;background:#fff;margin:0 auto;width:1120px;max-width:100%;
+    padding:56px 64px 40px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.15)}
+
+  /* 머리글 */
+  .head-top{position:relative;text-align:center;font-family:var(--gothic);font-weight:500;font-size:26px;letter-spacing:-.5px;line-height:1.3}
+  .page-no{position:absolute;right:0;top:-10px;font-family:var(--serif);font-weight:900;font-size:56px;line-height:1}
+  .head-main{position:relative;display:flex;align-items:center;justify-content:center;margin:10px 0 18px;min-height:72px}
+  .period{position:absolute;left:0;top:50%;transform:translateY(-50%);border:1.5px solid var(--ink);border-radius:999px;
+    padding:2px 22px;font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:-1px}
+  .title{font-family:var(--gothic);font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1.1}
+  .title small{font-weight:500;font-size:36px;letter-spacing:-1.5px;margin-left:4px}
+
+  .id-row{display:flex;justify-content:center;gap:32px;font-family:var(--gothic);font-weight:500;font-size:21px;margin-bottom:18px;flex-wrap:wrap}
+  .id-box{display:flex;border:1px solid var(--ink);height:40px;align-items:stretch}
+  .id-box .lab{padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--ink);white-space:nowrap}
+  .id-box input{width:190px;padding:0 10px;font-family:var(--serif);font-size:18px;outline:none}
+  .sel{padding:0 12px;display:flex;align-items:center;gap:2px}
+  .sel b{font-family:var(--serif);font-weight:700;min-width:22px;text-align:center}
+  .id-box input.date-in{width:150px}
+
+  .side-tab{position:absolute;right:0;top:420px;width:30px;padding:14px 0;background:#a9a9a9;
+    font-family:var(--gothic);font-weight:900;font-size:19px;line-height:1.15;text-align:center;writing-mode:vertical-rl;letter-spacing:2px}
+
+  /* 본문 2단 */
+  .wide{border-top:2px solid var(--ink);padding-top:18px}
+  .wide .q{margin-bottom:28px}
+  .body{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;border-top:1.5px solid var(--ink);position:relative;padding-top:18px}
+  .body::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--ink);transform:translateX(-50%)}
+  .col{min-width:0}
+  .q{margin-bottom:40px}
+  .stem{padding-left:1.75em;text-indent:-1.75em;margin-bottom:14px}
+  .qn{position:relative;display:inline-block;font-weight:700;font-size:19px;width:1.5em;text-indent:0}
+
+  .indent{margin-left:1.2em}
+  .cn{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1px solid var(--ink);border-radius:50%;
+    font-size:.78em;line-height:1;margin-right:.35em;vertical-align:.1em;font-family:var(--serif);font-weight:400;flex:none}
+
+  /* 자리 배치도 */
+  .fig{border:1px solid var(--ink);padding:22px 26px 14px}
+  .room{display:flex;flex-direction:column;align-items:center;gap:20px;min-width:max-content}
+  .room-scroll{overflow:visible}
+  .room.student{flex-direction:column-reverse}
+  .podium{border:1.5px solid var(--ink);background:var(--gray);padding:4px 60px;font-family:var(--gothic);font-weight:700;font-size:16px;letter-spacing:10px;text-indent:10px}
+  .desks{display:grid;column-gap:var(--cg,6px);row-gap:var(--rg,16px);--dw:122px;--dh:58px;--nf:18px;--bf:10.5px}
+  .aisle{position:relative;display:flex;align-items:center;justify-content:center}
+  .aisle::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #888}
+  .aisle span{position:relative;font-family:var(--gothic);font-size:11px;line-height:1.25;color:#555;background:#fff;padding:4px 0;text-align:center}
+
+  .desk{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .desk .top{position:relative;width:100%;height:var(--dh);border:1.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;
+    transition:background-color .15s, box-shadow .15s}
+  .desk .chair{width:52%;height:calc(var(--dh) * .16);max-height:10px;min-height:6px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 7px 7px;background:var(--gray);margin-top:4px}
+  .room.student .desk{flex-direction:column-reverse}
+  .room.student .desk .chair{border-top:1.5px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;margin:0 0 4px}
+  .desks.live .desk:hover .top{background:#f4f4f4}
+  .desk.picked .top{background:#e6e6e6;box-shadow:inset 0 0 0 2px var(--ink)}
+  .desk.locked .top{background:repeating-linear-gradient(135deg,#fff 0 6px,#f0f0f0 6px 7px)}
+  .desk .no{position:absolute;left:3px;top:3px;min-width:calc(var(--bf) * 1.6);height:calc(var(--bf) * 1.6);padding:0 .25em;border:1px solid var(--ink);border-radius:999px;
+    font-size:var(--bf);line-height:calc(var(--bf) * 1.6 - 2px);text-align:center;font-family:var(--serif)}
+  .desk .nm{font-weight:700;font-size:var(--nf);letter-spacing:-.5px;line-height:1.2;max-width:100%;padding:calc(var(--bf) * 1.1) 3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .desk .nm.empty{font-weight:400;font-size:calc(var(--nf) * .72);color:#999}
+  .desk .nm.pop{animation:pop .3s ease-out}
+  @keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+  .desk .nm.rolling{color:#777}
+  .lockbtn{position:absolute;right:1px;top:1px;width:calc(var(--bf) * 2.1);height:calc(var(--bf) * 2.1);display:flex;align-items:center;justify-content:center;opacity:.28;border-radius:2px}
+  .lockbtn:hover{opacity:.7;background:#eee}
+  .desk.locked .lockbtn{opacity:1}
+  .desk.excluded .top{border-style:dashed;border-color:#777;background:repeating-linear-gradient(45deg,#fff 0 5px,#ececec 5px 6px)}
+  .desk.excluded .nm{color:#888;font-weight:400;font-size:calc(var(--nf) * .72);letter-spacing:2px}
+  .desk.excluded .chair{border-style:dashed;border-color:#888;background:#fff}
+  .desk.excluded .lockbtn{display:none}
+  .desk.excluded .no{border-color:#999;color:#888}
+  .desks.excl-mode .desk .top{cursor:crosshair}
+  .desks.excl-mode .desk:not(.excluded):hover .top{background:#f1f1f1;border-style:dashed}
+  .press{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:15.5px}
+  .press .lead{font-family:var(--gothic);font-size:14px}
+  .press.opts{flex-direction:row}
+  .press .opt{gap:0}
+  .lockbtn svg{width:60%;height:60%}
+
+  .fig-foot{display:flex;justify-content:flex-end;margin-top:14px;font-family:var(--gothic);font-size:12px}
+  .legend{border:1px solid #222;padding:2px 8px;display:flex;gap:12px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend .sw{width:14px;height:10px;border:1px solid #333;background:#fff}
+  .legend .sw.l{background:repeating-linear-gradient(135deg,#fff 0 3px,#bbb 3px 4px)}
+  .legend .sw.p{background:#e6e6e6;box-shadow:inset 0 0 0 1.5px #111}
+  .legend .sw.x{border-style:dashed;background:repeating-linear-gradient(45deg,#fff 0 2px,#ccc 2px 3px)}
+  .fig figcaption{text-align:center;margin-top:8px;font-size:15px}
+
+  .actions{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .pill{border:1.5px solid var(--ink);border-radius:999px;padding:4px 22px;font-family:var(--serif);font-weight:700;font-size:17px;white-space:nowrap}
+  .pill:hover{background:#f0f0f0}
+  .pill.pri{background:var(--ink);color:#fff}
+  .pill.pri:hover{background:#333}
+  .pill:disabled{opacity:.4;cursor:not-allowed}
+
+  /* 링크 입력 */
+  .link-box{display:flex;border:1px solid var(--ink);height:44px}
+  .link-box .lab{font-family:var(--gothic);font-weight:500;font-size:15px;padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--ink);white-space:nowrap}
+  .link-box input{flex:1;min-width:0;padding:0 10px;font-family:var(--gothic);font-size:13.5px;outline:none}
+  .link-box input::placeholder{color:#999}
+  .link-act{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  .link-act .pill{font-size:15px;padding:2px 18px}
+  .status{font-family:var(--gothic);font-size:13.5px;margin-top:8px;min-height:22px}
+  .status.ok{color:var(--blue)}
+  .status.err{color:var(--red)}
+
+  table.names{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px;text-align:center;table-layout:fixed}
+  .names td{border:1px solid var(--ink);padding:3px 2px 4px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .names td small{display:block;font-family:var(--gothic);font-weight:400;font-size:10.5px;color:#666}
+  .names td.empty{color:#aaa;font-weight:400}
+  .names thead td{background:#ececec;font-family:var(--gothic);font-weight:400;font-size:12px;padding:3px 2px}
+  .src{text-align:right;font-family:var(--gothic);font-size:12px;margin-top:4px}
+
+  .opts{display:flex;flex-direction:column;gap:4px}
+  .opt{text-align:left;display:flex;align-items:center;padding:1px 0;border-radius:2px}
+  .opt:hover{background:#f2f2f2}
+  .opt.on .cn{background:var(--ink);color:#fff}
+
+  .bogi{position:relative;border:1px solid var(--ink);padding:18px 18px 12px;margin-top:8px;font-size:15.5px}
+  .bogi .bt{position:absolute;top:-.85em;left:50%;transform:translateX(-50%);background:#fff;padding:0 6px;letter-spacing:6px;font-size:15px}
+  .bogi p{padding-left:1.5em;text-indent:-1.5em}
+
+  .check{border:1px solid var(--ink);padding:14px 18px;font-family:var(--gothic);font-size:14.5px;line-height:1.7}
+  .check p+p{margin-top:4px;padding-left:1em;text-indent:-1em}
+
+  /* 확정 도장 */
+  .stamp{position:absolute;right:-6px;top:-18px;font-family:"Nanum Pen Script",cursive;color:var(--red);font-size:34px;line-height:1;
+    transform:rotate(-10deg);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  .stamp.show{opacity:1}
+
+  /* 바닥글 */
+  .foot{position:relative;margin-top:16px;display:flex;justify-content:center}
+  .frac{position:relative;width:64px;height:38px;border:1px solid var(--ink);font-family:var(--serif);font-size:18px}
+  .frac::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - .6px),var(--ink) 50%,transparent calc(50% + .6px))}
+  .frac .a{position:absolute;left:9px;top:1px}.frac .b{position:absolute;right:7px;bottom:-1px}
+  .copy{text-align:right;color:var(--blue);font-family:var(--gothic);font-size:13px;margin-top:6px;letter-spacing:.5px}
+
+  @media (max-width:860px){
+    .id-box input.date-in{width:118px}
+    body{padding:0}
+    .page{padding:28px 16px 28px;box-shadow:none}
+    .head-top{font-size:15px}
+    .page-no{font-size:34px;top:-6px}
+    .head-main{flex-direction:column;gap:8px;min-height:0;margin-bottom:14px}
+    .period{position:static;transform:none;font-size:16px;padding:0 14px}
+    .title{font-size:34px;letter-spacing:-2px}
+    .title small{font-size:22px}
+    .id-row{gap:8px;font-size:15px}
+    .id-box{height:34px}
+    .id-box input{width:120px;font-size:15px}
+    .body{grid-template-columns:1fr}
+    .body::before,.side-tab{display:none}
+    .indent{margin-left:0}
+    .fig{padding:16px 10px 12px}
+  }
+
+  /* 설정 입력 */
+  .size-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .num-box{display:flex;border:1px solid var(--ink);height:40px}
+  .num-box .lab{font-family:var(--gothic);font-weight:500;font-size:15px;padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--ink)}
+  .num-box button{width:30px;font-size:18px;line-height:1}
+  .num-box button:hover{background:#f0f0f0}
+  .num-box input{width:40px;text-align:center;font-family:var(--serif);font-weight:700;font-size:18px;outline:none;border-left:1px dashed #777;border-right:1px dashed #777;-moz-appearance:textfield}
+  .num-box input::-webkit-outer-spin-button,.num-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .size-total{font-family:var(--gothic);font-size:14px}
+  .size-total b{font-family:var(--serif);font-size:16px}
+  .size-total .ex{color:#666}
+  .size-row .pill{font-size:15px;padding:2px 18px}
+  .opts.row{flex-direction:row;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+
+  /* 안내 토스트 */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;border:1.5px solid var(--ink);padding:10px 18px;
+    font-family:var(--gothic);font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+  .toast.show{opacity:1}
+
+  /* A4 가로 배치표 (인쇄·PDF 전용) */
+  #sheet{display:none}
+  .sheet{width:297mm;height:209mm;padding:11mm 14mm 8mm;flex-direction:column;background:#fff;overflow:hidden;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sh-top{position:relative;text-align:center;font-family:var(--gothic);font-weight:500;font-size:15px;line-height:1.3}
+  .sh-top .date{position:absolute;right:0;top:0;font-family:var(--serif);font-weight:400;font-size:13px}
+  .sh-title{text-align:center;font-family:var(--gothic);font-weight:900;font-size:34px;letter-spacing:-2px;line-height:1.2;margin:4px 0 8px}
+  .sh-title small{font-weight:500;font-size:22px;letter-spacing:-1px;margin-left:3px}
+  .sh-id{display:flex;justify-content:center;gap:18px;font-family:var(--gothic);font-weight:500;font-size:15px;margin-bottom:8px}
+  .sh-id .id-box{height:30px}
+  .sh-id .val{min-width:130px;padding:0 10px;display:flex;align-items:center;font-family:var(--serif);font-weight:400}
+  .sh-rule{border-top:2px solid var(--ink);margin-bottom:12px}
+  .sh-room{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  .sh-room .room{gap:14px}
+  .sh-cap{text-align:center;font-size:14px;margin-top:8px}
+  .sh-copy{text-align:right;color:var(--blue);font-family:var(--gothic);font-size:11px;letter-spacing:.5px}
+  .sheet .desk.locked .top{background:#fff}
+  .sheet .desk.excluded .top{background:#fff}
+  .desks.tiny .desk .no,.desks.tiny .lockbtn{display:none}
+  .desks.tiny .desk .nm{padding:0 1px;letter-spacing:-1px}
+  .desks.compact .desk .no{top:50%;transform:translateY(-50%)}
+  .desks.compact .desk .nm{padding:0 3px 0 calc(var(--bf) * 2.1)}
+  .desks.compact .desk .chair{height:5px;min-height:5px;margin-top:2px}
+  .room.student .desks.compact .desk .chair{margin:0 0 2px}
+
+  @media print{
+    @page{size:A4 landscape;margin:0}
+    html,body{background:#fff!important;padding:0!important;margin:0!important;min-height:0}
+    body > *:not(#sheet){display:none!important}
+    #sheet{display:flex!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="page">
+  <header>
+    <div class="head-top">2026학년도 학급 자리 배치 문제지<span class="page-no">1</span></div>
+    <div class="head-main">
+      <span class="period">조회 시간</span>
+      <h1 class="title">자리탐구 영역<small>(자리 배치)</small></h1>
+    </div>
+    <div class="id-row">
+      <label class="id-box"><span class="lab">학급</span><input id="cls" maxlength="16" placeholder="" autocomplete="off"></label>
+      <label class="id-box"><span class="lab">담임</span><input id="teacher" maxlength="12" autocomplete="off"></label>
+      <label class="id-box"><span class="lab">배치일</span><input id="adate" class="date-in" maxlength="16" autocomplete="off" title="자리를 섞으면 오늘 날짜로 바뀜. 직접 고칠 수도 있음."></label>
+    </div>
+  </header>
+
+  <div class="side-tab">자리배치</div>
+
+  <main>
+    <div class="wide">
+      <section class="q">
+        <p class="stem"><span class="qn">1.</span>다음은 교실의 자리 배치도이다. 학생을 <span id="stemSize">6열 6행(36석)</span>으로 배치한 것은? (단, 학생 이름은 연동된 스프레드시트의 <span id="stemRange">A1~A36</span> 셀에 있는 것임.)</p>
+        <figure class="fig indent" style="position:relative">
+          <span class="stamp" id="stamp">확정!</span>
+          <div class="room-scroll"><div class="room" id="room">
+            <div class="podium">교탁</div>
+            <div class="desks live" id="desks"></div>
+          </div></div>
+          <div class="fig-foot no-print">
+            <span class="legend"><span><i class="sw l"></i>고정 자리</span><span><i class="sw x"></i>제외 자리</span><span><i class="sw p"></i>선택한 자리</span></span>
+          </div>
+          <figcaption>&lt;<span id="capCls">우리 반</span> 자리 배치도&gt;</figcaption>
+        </figure>
+        <div class="press opts no-print" id="press">
+          <span class="lead">책상을 누르면</span>
+          <button class="opt on" data-p="swap"><span class="cn">1</span>자리 바꾸기</button>
+          <button class="opt" data-p="excl"><span class="cn">2</span>제외 자리 고르기</button>
+        </div>
+        <div class="actions no-print">
+          <button class="pill pri" id="shuffle">자리 섞기</button>
+          <button class="pill" id="resetOrder">명단 순서로</button>
+          <button class="pill" id="pdf">PDF 저장 (A4 가로)</button>
+          <button class="pill" id="print">인쇄하기</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="body no-print">
+    <!-- 왼쪽 단 -->
+    <div class="col">
+      <section class="q">
+        <p class="stem"><span class="qn">2.</span>학생 명단을 불러올 구글 스프레드시트의 링크를 입력하시오.</p>
+        <div class="indent">
+          <div class="link-box">
+            <span class="lab">링크</span>
+            <input id="url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="link-act">
+            <button class="pill pri" id="load">불러오기</button>
+            <button class="pill" id="reload" disabled>다시 불러오기</button>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+          <table class="names" id="names"></table>
+          <p class="src">(구글 스프레드시트)</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 오른쪽 단 -->
+    <div class="col">
+
+      <section class="q">
+        <p class="stem"><span class="qn">3.</span>교실의 자리 배치 규모와 분단 형태를 정하시오. (단, 열과 행은 각각 1~10 중 하나임.)</p>
+        <div class="indent">
+          <div class="size-row">
+            <div class="num-box"><span class="lab">열</span><button data-step="cols:-1" aria-label="열 줄이기">−</button><input id="cols" type="number" min="1" max="10" inputmode="numeric"><button data-step="cols:1" aria-label="열 늘리기">+</button></div>
+            <div class="num-box"><span class="lab">행</span><button data-step="rows:-1" aria-label="행 줄이기">−</button><input id="rows" type="number" min="1" max="10" inputmode="numeric"><button data-step="rows:1" aria-label="행 늘리기">+</button></div>
+            <span class="size-total">총 <b id="total">36</b>석<span class="ex" id="exInfo"></span></span>
+            <button class="pill pri" id="applySize">적용</button>
+          </div>
+          <div class="opts row" id="group">
+            <button class="opt" data-g="1"><span class="cn">1</span>1명씩</button>
+            <button class="opt" data-g="2"><span class="cn">2</span>2명씩 (짝)</button>
+            <button class="opt" data-g="3"><span class="cn">3</span>3명씩</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="q">
+        <p class="stem"><span class="qn">4.</span>배치도를 보는 시점으로 옳은 것은?</p>
+        <div class="opts indent" id="view">
+          <button class="opt on" data-v="teacher"><span class="cn">1</span>교사 시점 (교탁이 위쪽)</button>
+          <button class="opt" data-v="student"><span class="cn">2</span>학생 시점 (교탁이 아래쪽)</button>
+        </div>
+      </section>
+
+      <section class="q">
+        <p class="stem"><span class="qn">5.</span>다음은 자리 배치 방법이다.</p>
+        <div class="bogi indent">
+          <span class="bt">&lt;보기&gt;</span>
+          <p>ㄱ. ‘자리 섞기’를 누르면 고정하지 않은 자리가 무작위로 바뀐다.</p>
+          <p>ㄴ. 두 자리를 차례로 누르면 두 학생의 자리가 서로 바뀐다.</p>
+          <p>ㄷ. 책상 오른쪽 위 자물쇠를 누르면 그 자리가 고정된다.</p>
+          <p>ㄹ. ‘제외 자리 고르기’를 고르고 책상을 누르면 그 자리에는 학생을 앉히지 않는다.</p>
+          <p>ㅁ. ‘PDF 저장’을 누른 뒤 인쇄 창의 대상에서 ‘PDF로 저장’을 고르면 A4 가로 배치표가 저장된다.</p>
+        </div>
+      </section>
+
+      <div class="check">
+        <p>＊ 확인 사항</p>
+        <p>○ 스프레드시트는 [공유] → 일반 액세스를 ‘링크가 있는 모든 사용자(뷰어)’로 바꿔야 불러올 수 있음.</p>
+        <p id="chk1"></p>
+        <p id="chk2"></p>
+        <p>○ 배치 결과, 링크, 규모 설정은 이 브라우저에 저장되어 다음에 열어도 유지됨.</p>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot"><div class="frac"><span class="a">1</span><span class="b">1</span></div></div>
+    <p class="copy">이 배치표에 관한 저작권은 담임 선생님께 있습니다.</p>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const MAX = 10, FETCH = MAX * MAX;
+  const $ = id => document.getElementById(id);
+  const desksEl = $('desks'), roomEl = $('room');
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('seating-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('seating-' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------- 상태 ----------
+  let cfg = store.get('cfg', { rows: 6, cols: 6, group: 2 });
+  cfg = { rows: clamp(+cfg.rows || 6, 1, MAX), cols: clamp(+cfg.cols || 6, 1, MAX), group: [1, 2, 3].includes(+cfg.group) ? +cfg.group : 2 };
+  let N = cfg.rows * cfg.cols;
+  let roster = Array(FETCH).fill('');                 // 시트 A1~A100
+  let seats = store.get('seatsV2', null), locks = store.get('locksV2', null);
+  if (!Array.isArray(seats) || seats.length !== N) {   // 이전 6×6 버전 결과 이어받기
+    const old = store.get('seats36', null);
+    seats = (N === 36 && Array.isArray(old) && old.length === 36) ? old : Array(N).fill('');
+    const oldL = store.get('locks36', null);
+    locks = (N === 36 && Array.isArray(oldL) && oldL.length === 36) ? oldL : Array(N).fill(false);
+  }
+  if (!Array.isArray(locks) || locks.length !== N) locks = Array(N).fill(false);
+  let excl = store.get('exclV2', null);
+  if (!Array.isArray(excl) || excl.length !== N) excl = Array(N).fill(false);
+  let pressMode = 'swap';
+  let round = store.get('round', 0);
+  let view = store.get('view', 'teacher');
+  let picked = -1, rolling = false;
+
+  const rosterN = () => roster.slice(0, N);
+  function save() { store.set('seatsV2', seats); store.set('locksV2', locks); store.set('exclV2', excl); store.set('round', round); store.set('cfg', cfg); }
+
+  // 빈 자리(제외 아님)에 아직 앉지 않은 학생을 명단 순서로 채우고, 못 앉은 인원 수를 돌려줌
+  function fillEmpty(extra = []) {
+    const seated = new Set(seats.filter(Boolean));
+    const queue = [...extra, ...rosterN()].filter((n, k, a) => n && !seated.has(n) && a.indexOf(n) === k);
+    for (let i = 0; i < N && queue.length; i++) if (!excl[i] && !seats[i]) seats[i] = queue.shift();
+    return queue.length;
+  }
+  // 명단 순서대로 앉히기 (제외 자리는 건너뜀)
+  function orderFill(list) {
+    seats = Array(N).fill('');
+    const avail = [...Array(N).keys()].filter(i => !excl[i]);
+    avail.forEach((i, j) => { seats[i] = list[j] || ''; });
+    return fillEmpty(list.slice(avail.length));
+  }
+  const usable = () => excl.filter(x => !x).length;
+
+  const LOCK = `<svg viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" fill="#fff"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`;
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 배치도 그리기 (화면·배치표 공용) ----------
+  // 열을 group명씩 묶고 묶음 사이에 통로를 둠
+  function geometry(availW, wide) {
+    const { cols, group } = cfg;
+    const nGroups = Math.ceil(cols / group), aisles = nGroups - 1;
+    const aw = group === 1 ? (wide ? 22 : 8) : (wide ? 46 : 12);
+    const cg = wide ? 6 : 3;
+    const tracks = cols + aisles;
+    const dw = Math.floor((availW - aisles * aw - (tracks - 1) * cg) / cols);
+    return { aw, cg, aisles, dw };
+  }
+  function drawRoom(container, roomBox, sz, interactive) {
+    const { rows, cols, group } = cfg;
+    container.innerHTML = '';
+    // 분단 묶음은 교실 기준(교사 시점 왼쪽부터)으로 정함.
+    // 학생 시점은 교실을 180° 돌려 보므로 화면의 c번째 열 = 교사 시점의 (cols-1-c)번째 열
+    const teacherCol = dc => view === 'teacher' ? dc : cols - 1 - dc;
+    const gridCol = [];            // 화면 열 → 그리드 열 번호
+    const aisleCols = [];          // 통로가 들어갈 그리드 열 번호
+    const tpl = [];
+    let prevG = null;
+    for (let dc = 0; dc < cols; dc++) {
+      const g = Math.floor(teacherCol(dc) / group);
+      if (prevG !== null && g !== prevG) { tpl.push(sz.aw + 'px'); aisleCols.push(tpl.length); }
+      tpl.push(sz.dw + 'px'); gridCol.push(tpl.length);
+      prevG = g;
+    }
+    container.style.gridTemplateColumns = tpl.join(' ');
+    container.style.gridTemplateRows = `repeat(${rows}, auto)`;
+    container.style.setProperty('--dw', sz.dw + 'px');
+    container.style.setProperty('--dh', sz.dh + 'px');
+    container.style.setProperty('--nf', sz.nf + 'px');
+    container.style.setProperty('--bf', sz.bf + 'px');
+    container.style.setProperty('--cg', sz.cg + 'px');
+    container.style.setProperty('--rg', sz.rg + 'px');
+    // 통로
+    aisleCols.forEach(col => {
+      const a = document.createElement('div');
+      a.className = 'aisle';
+      a.style.gridColumn = col;
+      a.style.gridRow = `1 / ${rows + 1}`;
+      if (sz.aw >= 30 && rows >= 2) a.innerHTML = '<span>통<br>로</span>';
+      container.appendChild(a);
+    });
+    // 책상: 교사 시점은 교탁 쪽 첫 줄 왼쪽부터 1, 2, … / 학생 시점은 180° 돌려 표시
+    for (let slot = 0; slot < N; slot++) {
+      const i = view === 'teacher' ? slot : N - 1 - slot;
+      const r = Math.floor(slot / cols), c = slot % cols;
+      const d = document.createElement('div');
+      d.className = 'desk' + (excl[i] ? ' excluded' : '');
+      d.dataset.i = i;
+      d.style.gridRow = r + 1;
+      d.style.gridColumn = gridCol[c];
+      const name = seats[i];
+      d.innerHTML = `<div class="top"><span class="no">${i + 1}</span>
+        <span class="nm${name || excl[i] ? '' : ' empty'}">${excl[i] ? '제외' : name ? escapeHtml(name) : '빈자리'}</span>
+        ${interactive ? `<button class="lockbtn" aria-label="${i + 1}번 자리 고정">${LOCK}</button>` : ''}</div>
+        <div class="chair"></div>`;
+      if (interactive) { d.setAttribute('role', 'button'); d.tabIndex = 0; }
+      container.appendChild(d);
+    }
+    roomBox.classList.toggle('student', view === 'student');
+  }
+
+  // 배치도가 들어갈 만큼 시험지 폭을 넓힘 (넓은 화면). 좁은 화면은 화면 폭에 맞춰 책상을 줄임 → 스크롤바 없음
+  const PAGE_W = 1120, FIG_OFFSET = 201, MIN_DW = 84;   // FIG_OFFSET: 시험지 폭 − 배치도 안쪽 폭
+  function fitPage() {
+    const page = $('page');
+    const vw = document.documentElement.clientWidth;
+    if (vw <= 860) { page.style.width = ''; return; }
+    const g = geometry(1e4, true);
+    const need = cfg.cols * MIN_DW + g.aisles * g.aw + (cfg.cols + g.aisles - 1) * g.cg + 4 + FIG_OFFSET;
+    page.style.width = Math.min(Math.max(PAGE_W, need), vw - 40) + 'px';
+  }
+  function liveSizes() {
+    fitPage();
+    const box = document.querySelector('.room-scroll');
+    const wide = window.innerWidth > 860;
+    const g = geometry(box.clientWidth - 4, wide);
+    const dw = clamp(g.dw, 16, 122);
+    const tiny = dw < 40;
+    const dh = Math.round(clamp(dw * .48, tiny ? 26 : 38, 58));
+    const nf = tiny ? clamp(dw * .3, 6.5, 10.5) : clamp(Math.min(dw * .16, dh * .34), 10.5, 18);
+    return { ...g, dw, dh, tiny, nf: Math.round(nf * 10) / 10,
+      bf: clamp(dw * .085, 7.5, 10.5), rg: wide ? clamp(dh * .28, 10, 16) : (tiny ? 6 : 10) };
+  }
+  function buildDesks() {
+    const sz = liveSizes();
+    desksEl.classList.toggle('tiny', sz.tiny);
+    drawRoom(desksEl, roomEl, sz, true);
+    paint();
+  }
+  const deskEl = i => desksEl.querySelector(`.desk[data-i="${i}"]`);
+
+  function paint() {
+    for (let i = 0; i < N; i++) {
+      const d = deskEl(i); if (!d) continue;
+      const nm = d.querySelector('.nm');
+      if (!nm.classList.contains('rolling')) {
+        nm.textContent = excl[i] ? '제외' : (seats[i] || '빈자리');
+        nm.classList.toggle('empty', !seats[i] && !excl[i]);
+      }
+      d.classList.toggle('excluded', !!excl[i]);
+      d.classList.toggle('locked', !!locks[i] && !excl[i]);
+      d.classList.toggle('picked', picked === i);
+      d.querySelector('.lockbtn').title = locks[i] ? '고정 풀기' : '자리 고정';
+    }
+    const x = N - usable();
+    $('exInfo').textContent = x ? ` (제외 ${x}석, 사용 ${N - x}석)` : '';
+  }
+
+  function renderTexts() {
+    const { rows, cols } = cfg;
+    $('stemSize').textContent = `${cols}열 ${rows}행(${N}석)`;
+    $('stemRange').textContent = `A1~A${N}`;
+    $('chk1').textContent = `○ 링크에 있는 시트(탭)의 A1~A${N} 셀을 읽으며, 빈 셀은 빈자리로 표시됨.`;
+    $('chk2').textContent = rows > 1
+      ? `○ A1~A${cols}은 1~${cols}번 자리(교탁 쪽 첫째 줄), A${cols + 1}~A${cols * 2}는 ${cols + 1}~${cols * 2}번 자리 순으로 처음 배치됨.`
+      : `○ A1~A${cols}은 1~${cols}번 자리에 왼쪽부터 처음 배치됨.`;
+    $('chk2').textContent += ' (단, 제외 자리는 건너뜀.)';
+    $('cols').value = cols; $('rows').value = rows; $('total').textContent = N;
+    document.querySelectorAll('#group .opt').forEach(o => o.classList.toggle('on', +o.dataset.g === cfg.group));
+  }
+
+  function renderRoster() {
+    const cols = cfg.cols;
+    let h = '';
+    for (let r = 0; r < cfg.rows; r++) {
+      h += '<tr>';
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c, n = roster[i];
+        h += `<td class="${n ? '' : 'empty'}" title="${n ? escapeHtml(n) : ''}"><small>A${i + 1}</small>${n ? escapeHtml(n) : '—'}</td>`;
+      }
+      h += '</tr>';
+    }
+    $('names').innerHTML = h;
+    $('names').style.fontSize = cols > 7 ? '12px' : '';
+  }
+
+  // ---------- 자리 바꾸기 / 고정 ----------
+  desksEl.addEventListener('click', e => {
+    if (rolling) return;
+    const d = e.target.closest('.desk'); if (!d) return;
+    const i = +d.dataset.i;
+    if (pressMode === 'excl') { toggleExclude(i); return; }
+    if (excl[i]) { toast('제외된 자리임. ‘제외 자리 고르기’에서 다시 누르면 풀림.'); return; }
+    if (e.target.closest('.lockbtn')) {
+      locks[i] = !locks[i];
+      if (picked === i) picked = -1;
+      save(); paint(); return;
+    }
+    if (locks[i]) { toast('고정된 자리는 바꿀 수 없음. 자물쇠를 눌러 고정을 푸시오.'); return; }
+    if (picked === -1) picked = i;
+    else if (picked === i) picked = -1;
+    else {
+      [seats[picked], seats[i]] = [seats[i], seats[picked]];
+      const a = picked; picked = -1;
+      paint(); [a, i].forEach(popName); save(); return;
+    }
+    paint();
+  });
+  desksEl.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('desk')) { e.preventDefault(); e.target.click(); }
+  });
+  function toggleExclude(i) {
+    if (excl[i]) {
+      excl[i] = false;
+      const left = fillEmpty();
+      save(); paint(); popName(i);
+      toast(seats[i] ? `${i + 1}번 자리를 다시 쓰고, ${seats[i]} 학생을 앉혔음.` : `${i + 1}번 자리를 다시 씀.`);
+      return;
+    }
+    const name = seats[i];
+    excl[i] = true; locks[i] = false; seats[i] = '';
+    const left = fillEmpty(name ? [name] : []);
+    save(); paint();
+    if (name) {
+      const k = seats.indexOf(name);
+      if (k >= 0) { popName(k); toast(`${i + 1}번 자리를 제외하고, ${name} 학생은 ${k + 1}번 자리로 옮겼음.`, 3200); }
+      else toast(`${i + 1}번 자리를 제외했음. 빈자리가 없어 ${name} 학생을 앉히지 못했음.`, 3600);
+    } else toast(`${i + 1}번 자리를 제외했음.`);
+  }
+  function setPress(m) {
+    if (rolling) return;
+    pressMode = m; picked = -1;
+    document.querySelectorAll('#press .opt').forEach(o => o.classList.toggle('on', o.dataset.p === m));
+    desksEl.classList.toggle('excl-mode', m === 'excl');
+    paint();
+    if (m === 'excl') toast('제외할 자리를 누르시오. 다 고르면 ‘자리 바꾸기’로 돌아가시오.', 3600);
+  }
+  $('press').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) setPress(b.dataset.p); });
+
+  function popName(i) {
+    const nm = deskEl(i).querySelector('.nm');
+    nm.classList.remove('pop'); void nm.offsetWidth; nm.classList.add('pop');
+  }
+
+  // ---------- 섞기 ----------
+  function shuffleArr(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  $('shuffle').addEventListener('click', () => {
+    if (rolling) return;
+    const free = [...Array(N).keys()].filter(i => !locks[i] && !excl[i]);
+    const pool = free.map(i => seats[i]);
+    if (pool.filter(Boolean).length === 0) { toast('먼저 스프레드시트에서 명단을 불러오시오.'); return; }
+    if (free.length < 2) { toast('바꿀 수 있는 자리가 두 개 이상 있어야 함.'); return; }
+    let next, tries = 0;
+    do { next = shuffleArr(pool.slice()); tries++; }
+    while (tries < 20 && next.every((n, k) => n === pool[k]) && new Set(pool).size > 1);
+
+    picked = -1; rolling = true; paint();
+    $('stamp').classList.remove('show');
+    const names = pool.filter(Boolean);
+    const step = Math.min(220, 1500 / free.length);
+    free.forEach((seat, k) => {
+      const nm = deskEl(seat).querySelector('.nm');
+      nm.classList.add('rolling'); nm.classList.remove('empty');
+      const t = setInterval(() => { nm.textContent = names[Math.floor(Math.random() * names.length)]; }, 70);
+      setTimeout(() => {
+        clearInterval(t);
+        nm.classList.remove('rolling');
+        seats[seat] = next[k];
+        paint(); popName(seat);
+        if (k === free.length - 1) {
+          rolling = false; round++; stampDate(); save(); paint();
+          $('stamp').classList.add('show');
+        }
+      }, 600 + k * step);
+    });
+  });
+
+  $('resetOrder').addEventListener('click', () => {
+    if (rolling) return;
+    if (!rosterN().some(Boolean)) { toast('먼저 스프레드시트에서 명단을 불러오시오.'); return; }
+    locks = Array(N).fill(false); picked = -1;
+    const left = orderFill(rosterN());
+    $('stamp').classList.remove('show');
+    save(); paint();
+    for (let i = 0; i < N; i++) popName(i);
+    if (left) toast(`자리가 부족해 ${left}명이 배치되지 않았음. 제외 자리를 풀거나 열·행을 늘리시오.`, 3600);
+  });
+
+  // ---------- 규모 설정 ----------
+  // 같은 (행, 열) 위치의 학생과 고정 상태는 그대로 두고, 남거나 새로 생긴 자리는 명단 순서로 채움
+  function applyConfig(next) {
+    if (rolling) return;
+    const old = { ...cfg }, oldSeats = seats, oldLocks = locks, oldExcl = excl;
+    cfg = next; N = cfg.rows * cfg.cols;
+    const ns = Array(N).fill(''), nl = Array(N).fill(false), nx = Array(N).fill(false);
+    const leftover = [];
+    oldSeats.forEach((name, i) => {
+      const r = Math.floor(i / old.cols), c = i % old.cols;
+      if (r < cfg.rows && c < cfg.cols) { const k = r * cfg.cols + c; ns[k] = name; nl[k] = !!oldLocks[i] && !!name; nx[k] = !!oldExcl[i]; }
+      else if (name) leftover.push(name);
+    });
+    seats = ns; locks = nl; excl = nx; picked = -1;
+    fillEmpty(leftover);
+    $('stamp').classList.remove('show');
+    save(); renderTexts(); renderRoster(); buildDesks();
+    const inSeats = new Set(seats.filter(Boolean));
+    const unseated = [...new Set([...roster.filter(Boolean), ...oldSeats.filter(Boolean)])].filter(n => !inSeats.has(n)).length;
+    if (unseated > 0) toast(`자리가 부족해 ${unseated}명이 배치되지 않았음. 열이나 행을 늘리시오.`, 3600);
+    else toast(`${cfg.cols}열 ${cfg.rows}행(${N}석)으로 바꿨음.`);
+  }
+  function readSize() {
+    return { rows: clamp(parseInt($('rows').value) || 1, 1, MAX), cols: clamp(parseInt($('cols').value) || 1, 1, MAX) };
+  }
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const [k, d] = b.dataset.step.split(':');
+    const inp = $(k); inp.value = clamp((parseInt(inp.value) || 1) + +d, 1, MAX);
+    $('total').textContent = readSize().rows * readSize().cols;
+  }));
+  ['rows', 'cols'].forEach(id => {
+    $(id).addEventListener('input', () => { const s = readSize(); $('total').textContent = s.rows * s.cols; });
+    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('applySize').click(); });
+  });
+  $('applySize').addEventListener('click', () => {
+    const s = readSize();
+    if (s.rows === cfg.rows && s.cols === cfg.cols) { renderTexts(); return; }
+    applyConfig({ ...cfg, ...s });
+  });
+  $('group').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    cfg.group = +b.dataset.g; save(); renderTexts(); buildDesks();
+  });
+
+  // ---------- 시점 ----------
+  function setView(v) {
+    view = v; store.set('view', v);
+    document.querySelectorAll('#view .opt').forEach(o => o.classList.toggle('on', o.dataset.v === v));
+    picked = -1; buildDesks();
+  }
+  $('view').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) setView(b.dataset.v); });
+
+  // ---------- 배치일 ----------
+  const fmtDate = t => `${t.getFullYear()}. ${t.getMonth() + 1}. ${t.getDate()}.`;
+  $('adate').value = store.get('adate', fmtDate(new Date()));
+  $('adate').addEventListener('input', () => store.set('adate', $('adate').value));
+  function stampDate() { $('adate').value = fmtDate(new Date()); store.set('adate', $('adate').value); }
+
+  // ---------- 학급·담임 ----------
+  ['cls', 'teacher'].forEach(id => {
+    const el = $(id);
+    el.value = store.get(id, '');
+    el.addEventListener('input', () => { store.set(id, el.value); if (id === 'cls') caption(); });
+  });
+  const clsName = () => $('cls').value.trim() || '우리 반';
+  function caption() { $('capCls').textContent = clsName(); }
+
+  // ---------- 인쇄 · PDF (A4 가로 배치표) ----------
+  const MM = 96 / 25.4;
+  function buildSheet() {
+    const sh = $('sheet');
+    const tc = $('teacher').value.trim();
+    sh.innerHTML = `
+      <div class="sh-top">2026학년도 학급 자리 배치 문제지</div>
+      <div class="sh-title">자리탐구 영역<small>(자리 배치)</small></div>
+      <div class="sh-id">
+        <div class="id-box"><span class="lab">학급</span><span class="val">${escapeHtml($('cls').value.trim())}</span></div>
+        <div class="id-box"><span class="lab">담임</span><span class="val">${escapeHtml(tc)}</span></div>
+        <div class="id-box"><span class="lab">배치일</span><span class="val">${escapeHtml($('adate').value.trim())}</span></div>
+      </div>
+      <div class="sh-rule"></div>
+      <div class="sh-room"><div class="room" id="shRoom"><div class="podium">교탁</div><div class="desks" id="shDesks"></div></div></div>
+      <div class="sh-cap">&lt;${escapeHtml(clsName())} 자리 배치도&gt;</div>
+      <div class="sh-copy">이 배치표에 관한 저작권은 담임 선생님께 있습니다.</div>`;
+    // 용지 안쪽 크기(px)에서 머리글·캡션 몫을 빼고 책상 크기 계산
+    const availW = (297 - 28) * MM - 8;
+    const availH = (209 - 19) * MM - 205;          // 머리글 ≈ 160, 캡션·바닥글 ≈ 45
+    const g = geometry(availW, true);
+    const podiumH = 46;
+    const rg = cfg.rows > 6 ? 8 : 12;
+    const perRow = (availH - podiumH - (cfg.rows - 1) * rg) / cfg.rows;  // 책상 + 의자
+    let dh = Math.floor(clamp(Math.min(perRow - 14, g.dw * .6), 24, 80));
+    if (dh < 42) dh = Math.floor(clamp(Math.min(perRow - 9, g.dw * .6), 22, 42));
+    const dw = Math.floor(clamp(g.dw, 30, 160));
+    const compact = dh < 42;
+    const nf = Math.round(clamp(compact ? Math.min(dw * .15, dh * .52) : Math.min(dw * .17, dh * .38), 9, 26) * 10) / 10;
+    const bf = compact ? clamp(Math.min(dw * .075, dh * .3), 6.5, 10) : clamp(Math.min(dw * .085, dh * .17), 6.5, 11);
+    $('shDesks').classList.toggle('compact', compact);
+    drawRoom($('shDesks'), $('shRoom'), { ...g, dw, dh, nf, bf, rg }, false);
+    if (dh < 34) $('shRoom').querySelector('.podium').style.cssText = 'padding:1px 40px;font-size:13px';
+  }
+
+  let savedTitle = document.title;
+  function openPrint(forPdf) {
+    if (rolling) return;
+    buildSheet();
+    const t = new Date();
+    const ymd = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    savedTitle = document.title;
+    const ad = $('adate').value.trim().match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    const day = ad ? `${ad[1]}-${ad[2].padStart(2, '0')}-${ad[3].padStart(2, '0')}` : ymd;
+    document.title = `${clsName()} 자리배치표_${day}`;  // 크롬은 이 제목을 PDF 파일 이름으로 씀
+    if (forPdf) toast('인쇄 창의 ‘대상(프린터)’에서 ‘PDF로 저장’을 고르시오.', 6000);
+    setTimeout(() => window.print(), forPdf ? 350 : 50);
+  }
+  $('pdf').addEventListener('click', () => openPrint(true));
+  $('print').addEventListener('click', () => openPrint(false));
+  window.addEventListener('beforeprint', () => { if (!$('sheet').innerHTML) buildSheet(); });
+  window.addEventListener('afterprint', () => { document.title = savedTitle; $('sheet').innerHTML = ''; });
+
+  // ---------- 안내 토스트 ----------
+  let toastTimer;
+  function toast(msg, ms = 2600) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  // ---------- 구글 스프레드시트 연동 ----------
+  function parseSheetUrl(raw) {
+    const s = (raw || '').trim();
+    if (!s) return null;
+    const pub = s.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+    const gid = (s.match(/[#&?]gid=(\d+)/) || [])[1] || '';
+    if (pub) return { type: 'pub', id: pub[1], gid };
+    const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) || s.match(/^([a-zA-Z0-9-_]{30,})$/);
+    if (m) return { type: 'doc', id: m[1], gid };
+    return null;
+  }
+
+  // 일반 공유 링크: gviz JSONP (파일로 열어도 동작)
+  function loadViaGviz(info) {
+    return new Promise((resolve, reject) => {
+      const cb = '__seatCb' + Date.now();
+      const sc = document.createElement('script');
+      const done = () => { clearTimeout(to); delete window[cb]; sc.remove(); };
+      const to = setTimeout(() => { done(); reject(new Error('timeout')); }, 9000);
+      window[cb] = res => {
+        done();
+        if (!res || res.status === 'error') {
+          const msg = res && res.errors && res.errors[0] && (res.errors[0].detailed_message || res.errors[0].message);
+          reject(new Error(msg || 'error')); return;
+        }
+        const rows = (res.table && res.table.rows) || [];
+        const out = [];
+        for (let i = 0; i < FETCH; i++) {
+          const c = rows[i] && rows[i].c && rows[i].c[0];
+          const v = c ? (c.f != null ? c.f : c.v) : '';
+          out.push(v == null ? '' : String(v).trim());
+        }
+        resolve(out);
+      };
+      sc.onerror = () => { done(); reject(new Error('network')); };
+      // 공유되지 않은 시트는 로그인 페이지가 와서 콜백이 호출되지 않음 → 빠르게 실패 처리
+      sc.onload = () => setTimeout(() => { if (window[cb]) { done(); reject(new Error('network')); } }, 400);
+      sc.src = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq?tqx=out:json;responseHandler:${cb}` +
+               `&headers=0&range=A1:A${FETCH}` + (info.gid ? `&gid=${info.gid}` : '') + `&_=${Date.now()}`;
+      document.head.appendChild(sc);
+    });
+  }
+
+  // ‘웹에 게시’ 링크: CSV
+  async function loadViaPub(info) {
+    const url = `https://docs.google.com/spreadsheets/d/e/${info.id}/pub?output=csv&single=true&range=A1:A${FETCH}` +
+                (info.gid ? `&gid=${info.gid}` : '') + `&_=${Date.now()}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('http ' + r.status);
+    const lines = parseCsv(await r.text());
+    return [...Array(FETCH).keys()].map(i => (lines[i] && lines[i][0] || '').trim());
+  }
+  function parseCsv(text) {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function setStatus(msg, kind) { const s = $('status'); s.textContent = msg; s.className = 'status ' + (kind || ''); }
+
+  async function loadSheet(raw) {
+    const info = parseSheetUrl(raw);
+    if (!info) { setStatus('구글 스프레드시트 링크가 아님. 주소창의 링크를 그대로 붙여 넣으시오.', 'err'); return; }
+    setStatus('명단을 불러오는 중…');
+    $('load').disabled = true;
+    try {
+      const names = info.type === 'pub' ? await loadViaPub(info) : await loadViaGviz(info);
+      store.set('url', raw.trim());
+      $('reload').disabled = false;
+      applyRoster(names);
+      const cnt = rosterN().filter(Boolean).length, over = roster.slice(N).filter(Boolean).length;
+      const noSeat = rosterN().filter(n => n && !seats.includes(n)).length;
+      const t = new Date();
+      const tm = `${t.getHours()}시 ${String(t.getMinutes()).padStart(2, '0')}분 기준`;
+      if (over) setStatus(`${cnt}명을 불러왔음. A${N + 1} 이후에도 ${over}명이 있어 배치하지 않았음. 열이나 행을 늘리시오. (${tm})`, 'err');
+      else if (noSeat) setStatus(`${cnt}명을 불러왔음. 사용할 수 있는 자리가 부족해 ${noSeat}명이 배치되지 않았음. (${tm})`, 'err');
+      else setStatus(`${cnt}명의 명단을 불러왔음. (${tm})`, 'ok');
+    } catch (err) {
+      const m = String(err.message || '');
+      if (m === 'timeout' || m === 'network' || m.startsWith('http'))
+        setStatus('불러오지 못했음. 시트 공유를 ‘링크가 있는 모든 사용자’로 바꿨는지, 인터넷에 연결되어 있는지 확인하시오.', 'err');
+      else setStatus('불러오지 못했음. (' + m + ')', 'err');
+    } finally {
+      $('load').disabled = false;
+    }
+  }
+
+  // 같은 명단이면 기존 배치 유지, 명단이 바뀌었으면 바뀐 학생만 반영
+  function applyRoster(names) {
+    roster = names;
+    renderRoster();
+    const list = rosterN();
+    const sorted = a => a.filter(Boolean).slice().sort().join('\u0001');
+    if (sorted(list) === sorted(seats)) { paint(); return; }
+    const keep = new Set(list.filter(Boolean));
+    const used = new Set();
+    seats = seats.map(n => (n && keep.has(n) && !used.has(n)) ? (used.add(n), n) : '');
+    if (!seats.some(Boolean)) orderFill(list);
+    else {
+      fillEmpty();
+      locks = locks.map((l, i) => l && !!seats[i]);
+    }
+    save(); paint();
+    for (let i = 0; i < N; i++) popName(i);
+  }
+
+  $('load').addEventListener('click', () => loadSheet($('url').value));
+  $('reload').addEventListener('click', () => loadSheet($('url').value || store.get('url', '')));
+  $('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadSheet($('url').value); });
+
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!rolling) buildDesks(); }, 120); });
+
+  // ---------- 시작 ----------
+  renderTexts();
+  renderRoster();
+  caption();
+  setView(view);
+  const savedUrl = store.get('url', '');
+  if (savedUrl) { $('url').value = savedUrl; loadSheet(savedUrl); }
+  else setStatus('링크를 넣고 ‘불러오기’를 누르시오.');
+})();
+</script>
+</body>
+</html>
