@@ -383,15 +383,19 @@
 }
 
   /* 발표 시간 시계: 왼쪽 위, 재생을 누르면 00:00부터, 15분이 지나면 빨간 글씨 */
-  .m-timer { position: fixed; left: 12px; top: 12px; z-index: 9; display: flex; align-items: center; gap: 4px; font: 600 20px Pretendard, sans-serif; }
+  .m-timer { position: absolute; left: 12px; top: 12px; z-index: 9; display: flex; align-items: center; gap: 4px; font: 600 20px Pretendard, sans-serif; }
   .m-timer .t { min-width: 70px; height: 34px; line-height: 34px; padding: 0 8px; text-align: center; background: #fff; color: #333; border: 1px solid var(--g3); border-radius: 2px; font-variant-numeric: tabular-nums; }
   .m-timer.over .t { color: #e00000; border-color: #e00000; }
   .m-timer button { width: 34px; height: 34px; border: 1px solid var(--g3); border-radius: 2px; background: #fff; color: #333; cursor: pointer; opacity: .5; }
   .m-timer button:hover { opacity: 1; background: #000; color: #fff; border-color: #000; }
   .m-timer svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; display: block; margin: auto; }
   @media print { .m-timer, .m-now { display: none; } }
-  .m-now { position: fixed; left: 12px; top: 52px; z-index: 9; min-width: 70px; padding: 8px 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1; font: 600 20px Pretendard, sans-serif; font-variant-numeric: tabular-nums; background: #fff; color: #555; border: 1px solid var(--g3); border-radius: 2px; }
+  .m-now { position: absolute; left: 12px; top: 52px; height: 34px; padding: 0 7px; display: flex; align-items: center; gap: 5px; white-space: nowrap; line-height: 1; font: 600 18px Pretendard, sans-serif; font-variant-numeric: tabular-nums; background: #fff; color: #555; border: 1px solid var(--g3); border-radius: 2px; }
   .m-now b { font-weight: 400; font-size: 13px; color: #777; letter-spacing: -0.3px; }
+  .m-now b, .m-now span { position: relative; top: 1px; }
+  /* 두 시계를 슬라이드와 같은 비율로 키우고 줄여 작은 화면에서도 제목과 겹치지 않게 */
+  .m-clocks { position: fixed; left: 0; top: 0; z-index: 9; transform-origin: 0 0; }
+  @media print { .m-clocks { display: none; } }
 
 </style>
 </head>
@@ -1423,6 +1427,13 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 });
 
+// 두 시계를 담는 틀. 슬라이드 배율을 따라간다
+const mClocks = document.createElement('div');
+mClocks.className = 'm-clocks';
+document.body.appendChild(mClocks);
+function fitClocks() { mClocks.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+fitClocks(); window.addEventListener('resize', fitClocks);
+
 // 발표 시간 시계: 재생을 누르면 00:00부터 센다. 15분이 지나도 멈추지 않고 글씨만 빨갛게
 (function () {
   const LIMIT = 15 * 60;
@@ -1431,7 +1442,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const box = document.createElement('div');
   box.className = 'm-timer';
   box.innerHTML = '<span class="t">00:00</span><button class="go" aria-label="시작" title="시작, 일시 정지">' + PLAY + '</button><button class="rs" aria-label="처음으로" title="00:00으로 되돌리기"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v3h3"/></svg></button>';
-  document.body.appendChild(box);
+  mClocks.appendChild(box);
   const t = box.querySelector('.t'), go = box.querySelector('.go');
   let base = 0, start = 0, id = 0;
   const sec = () => Math.floor((base + (id ? performance.now() - start : 0)) / 1000);
@@ -1457,7 +1468,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const el = document.createElement('div');
   el.className = 'm-now';
   el.title = '현재 시각';
-  document.body.appendChild(el);
+  mClocks.appendChild(el);
   const draw = () => { const d = new Date(); el.innerHTML = '<b>현재 시각:</b><span>' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</span>'; };
   draw(); setInterval(draw, 1000);
 })();
