@@ -363,10 +363,10 @@
 .m-tb figcaption b { display: inline; font-size: 26px; margin: 0 10px 0 0; }
 .m-tb figcaption small { margin-top: 6px; }
 /* 교과서 쪽 크게 보기 */
-.m-tb img { cursor: zoom-in; }
+.m-tb img, .m-case img { cursor: zoom-in; }
 .m-zoom { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(17,17,17,.88); cursor: zoom-out; }
 .m-zoom.on { display: flex; }
-.m-zoom img { max-width: 96vw; max-height: 92vh; background: #fff; }
+.m-zoom img { width: 96vw; height: 92vh; object-fit: contain; }
 .m-zoom span { font-size: 14px; color: #bbb; }
 @media print { .m-zoom { display: none !important; } }
 /* 7장 e-GIS 칸만 파랑 (mono-design blue 테마 강조색) */
@@ -1390,7 +1390,7 @@
   if ($('y-topic')) V.hbar('#y-topic', { unit: '탐구 주제 분류 (단위: 명)', labels: ['공원, 체육, 문화', '교통과 물류', '복지와 의료', '상권과 입지', '교육', '안전과 에너지', '인구와 외국인', '주제 불분명'], values: [17, 11, 6, 5, 5, 5, 4, 7] });
 })();
 
-// 교과서 쪽 그림 크게 보기: 누르면 화면 가득, 다시 누르거나 아무 키나 누르면 닫힘
+// 교과서 쪽, 우수 사례 그림 크게 보기: 누르면 화면 가득, 다시 누르거나 아무 키나 누르면 닫힘
 document.addEventListener('DOMContentLoaded', function () {
   var box = document.createElement('div');
   box.className = 'm-zoom';
@@ -1399,7 +1399,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var big = box.querySelector('img');
   function open(src, alt) { big.src = src; big.alt = alt || ''; box.classList.add('on'); }
   function close() { box.classList.remove('on'); }
-  document.querySelectorAll('.m-tb img').forEach(function (im) {
+  document.querySelectorAll('.m-tb img, .m-case img').forEach(function (im) {
     im.addEventListener('click', function (e) { e.stopPropagation(); open(im.src, im.alt); });
   });
   box.addEventListener('click', close);
