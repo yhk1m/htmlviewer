@@ -382,6 +382,15 @@
   .cards.m-why .m-alt b, .cards.m-why .m-alt p, .cards.m-why .m-alt .n { color: var(--m-blue); }
 }
 
+  /* 발표 시간 시계: 왼쪽 위, 재생을 누르면 00:00부터, 15분이 지나면 빨간 글씨 */
+  .m-timer { position: fixed; left: 12px; top: 12px; z-index: 9; display: flex; align-items: center; gap: 4px; font: 600 18px Pretendard, sans-serif; }
+  .m-timer .t { min-width: 64px; height: 32px; line-height: 32px; padding: 0 8px; text-align: center; background: #fff; color: #333; border: 1px solid var(--g3); border-radius: 2px; font-variant-numeric: tabular-nums; }
+  .m-timer.over .t { color: #e00000; border-color: #e00000; }
+  .m-timer button { width: 32px; height: 32px; border: 1px solid var(--g3); border-radius: 2px; background: #fff; color: #333; cursor: pointer; opacity: .5; }
+  .m-timer button:hover { opacity: 1; background: #000; color: #fff; border-color: #000; }
+  .m-timer svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; display: block; margin: auto; }
+  @media print { .m-timer { display: none; } }
+
 </style>
 </head>
 <body>
@@ -399,7 +408,7 @@
     </div>
     <div class="row">
       <div class="who m-who"><b>김용현</b><span>서울대학교 지리교육과 석사과정</span><b>김태윤</b><span>동국대학교사범대학부속고등학교 지리교사</span><b>전혜리</b><span>양정고등학교 지리교사</span></div>
-      <div class="place">2026 한국지도학회 추계학술대회(고려대학교)</div>
+      <div class="place">2026 한국지도학회 추계학술대회 | 고려대학교</div>
     </div>
   </div>
 </section>
@@ -1411,6 +1420,35 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 });
+
+// 발표 시간 시계: 재생을 누르면 00:00부터 센다. 15분이 지나도 멈추지 않고 글씨만 빨갛게
+(function () {
+  const LIMIT = 15 * 60;
+  const PLAY = '<svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg>';
+  const box = document.createElement('div');
+  box.className = 'm-timer';
+  box.innerHTML = '<span class="t">00:00</span><button class="go" aria-label="시작" title="시작, 일시 정지">' + PLAY + '</button><button class="rs" aria-label="처음으로" title="00:00으로 되돌리기"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v3h3"/></svg></button>';
+  document.body.appendChild(box);
+  const t = box.querySelector('.t'), go = box.querySelector('.go');
+  let base = 0, start = 0, id = 0;
+  const sec = () => Math.floor((base + (id ? performance.now() - start : 0)) / 1000);
+  function draw() {
+    const s = sec();
+    t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    box.classList.toggle('over', s >= LIMIT);
+  }
+  go.onclick = e => {
+    e.currentTarget.blur();
+    if (id) { base += performance.now() - start; clearInterval(id); id = 0; go.innerHTML = PLAY; }
+    else { start = performance.now(); id = setInterval(draw, 250); go.innerHTML = PAUSE; }
+    draw();
+  };
+  box.querySelector('.rs').onclick = e => {
+    e.currentTarget.blur();
+    base = 0; start = performance.now(); draw();
+  };
+})();
 
 </script>
 <script>
