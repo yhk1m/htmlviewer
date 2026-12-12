@@ -394,6 +394,12 @@
   /* 두 시계를 슬라이드와 같은 비율로 키우고 줄여 작은 화면에서도 제목과 겹치지 않게 */
   .m-clocks { position: fixed; left: 0; top: 0; z-index: 9; transform-origin: 0 0; }
   @media print { .m-clocks { display: none; } }
+  /* 3쪽: 현실은 연회색 면, 연구 목적은 검은 면 */
+  .inv.m-soft { background: var(--g2); color: var(--k); }
+  .inv.m-soft .lab { color: var(--g5); }
+  .inv.m-goal { margin-top: 24px; }
+  .inv.m-goal .head { font-size: 28px; font-weight: 500; line-height: 1.5; letter-spacing: -0.5px; }
+  @media print { .inv.m-soft { background: var(--g1); } }
 
 </style>
 </head>
@@ -447,8 +453,8 @@
         <div class="k">데이터</div><div>수업에 맞는 공간 자료<small class="m-sub">자료 찾기, 좌표와 파일 형식 맞추기, 가공</small></div>
       </div>
       <div>
-        <div class="inv frag"><div class="lab">현실</div><div class="head">프로그램 실습보다<br>문헌 학습에 머무는 GIS 교육</div></div>
-        <div class="m-aim frag"><b>연구 목적</b><p>생성형 AI로 교사가 직접 만든 웹 GIS e-GIS의 개발 과정<br>2022 개정 신설 과목 「도시의 미래 탐구」, 「한국지리 탐구」 수행평가 적용 사례 분석</p></div>
+        <div class="inv m-soft frag"><div class="lab">현실</div><div class="head">프로그램 실습보다<br>문헌 학습에 머무는 GIS 교육</div></div>
+        <div class="inv m-goal frag"><div class="lab">연구 목적</div><div class="head">생성형 AI로 교사가 직접 만든 웹 GIS e-GIS의 개발 과정<br>2022 개정 신설 과목 「도시의 미래 탐구」, 「한국지리 탐구」 수행평가 적용 사례 분석</div></div>
       </div>
     </div>
   </div>
